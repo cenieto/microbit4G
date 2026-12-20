@@ -1,13 +1,15 @@
 {
     "name": "microbit4g",
     "version": "0.0.1",
-    "description": "micro:bit extension for 4G modules",
+    "description": "Send data from the micro:bit to ThingSpeak over 4G with a SIM7600 modem",
     "dependencies": {
         "core": "*"
     },
     "files": [
         "README.md",
-        "main.ts"
+        "main.ts",
+        "modem.ts",
+        "thingspeak.ts"
     ],
     "testFiles": [
         "test.ts"

@@ -1,21 +1,11 @@
 /**
- * microbit4G: blocks for 4G modules on the micro:bit.
+ * microbit4G: send data to the internet from the micro:bit through a SIM7600 4G modem.
+ *
+ * Files:
+ *   modem.ts      serial link and AT commands to the SIM7600, network connection
+ *   thingspeak.ts upload of channel fields to ThingSpeak over HTTP
  */
 //% weight=100 color=#0fbc11 icon="\uf012" block="microbit4G"
+//% groups='["Modem", "ThingSpeak", "Status"]'
 namespace microbit4G {
-    /**
-     * Placeholder block: replaced by the real API later.
-     */
-    //% block="microbit4G version"
-    export function version(): string {
-        return "0.0.1"
-    }
-
-    /**
-     * Scroll "Hello world!" on the LED screen: a quick check that the extension loaded.
-     */
-    //% block="show hello world"
-    export function helloWorld(): void {
-        basic.showString("Hello world!")
-    }
 }
