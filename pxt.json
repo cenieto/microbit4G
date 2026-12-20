@@ -1,6 +1,6 @@
 {
     "name": "microbit4g",
-    "version": "0.0.1",
+    "version": "0.0.2",
     "description": "Send data from the micro:bit to ThingSpeak over 4G with a SIM7600 modem",
     "dependencies": {
         "core": "*"
