@@ -1,0 +1,23 @@
+{
+    "name": "microbit4g",
+    "version": "0.0.1",
+    "description": "micro:bit extension for 4G modules",
+    "dependencies": {
+        "core": "*"
+    },
+    "files": [
+        "README.md",
+        "main.ts"
+    ],
+    "testFiles": [
+        "test.ts"
+    ],
+    "public": true,
+    "targetVersions": {
+        "target": "9.1.3"
+    },
+    "supportedTargets": [
+        "microbit"
+    ],
+    "preferredEditor": "tsprj"
+}

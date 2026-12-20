@@ -1,0 +1,6 @@
+# MakeCode / pxt
+node_modules
+pxt_modules
+built
+.pxt
+_site

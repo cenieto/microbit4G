@@ -1,0 +1,3 @@
+NODE_IMAGE_VERSION=22
+IMAGE_NAME="microbit4g"
+CONTAINER_NAME="microbit4g"

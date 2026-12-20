@@ -1,0 +1,87 @@
+#!/bin/bash
+
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && pwd )"
+
+# NODE_IMAGE_VERSION set in the environment overrides the value in .stack
+NODE_IMAGE_VERSION_OVERRIDE=${NODE_IMAGE_VERSION:-}
+source ${SCRIPT_DIR}/.stack
+NODE_IMAGE_VERSION=${NODE_IMAGE_VERSION_OVERRIDE:-${NODE_IMAGE_VERSION}}
+
+usage(){
+	printf "Usage: ./stack <command> [arguments]\n"
+	printf "\t build \t\t: Build image.\n"
+	printf "\t up \t\t: Start container (project mounted at /app).\n"
+	printf "\t down \t\t: Remove container.\n"
+	printf "\t exec \t\t: Open a shell inside the container.\n"
+	printf "\t run <command> \t: Run a command inside the container.\n"
+	printf "\t pxt [args] \t: Run the MakeCode CLI inside the container (default: install + build).\n"
+	printf "Set NODE_IMAGE_VERSION in the environment to override the value in .stack.\n"
+}
+
+build_image(){
+	docker build \
+		--build-arg NODE_IMAGE_VERSION=${NODE_IMAGE_VERSION} \
+		--build-arg USER_ID=$(id -u) \
+		--build-arg GROUP_ID=$(id -g) \
+		-t ${IMAGE_NAME} \
+		${SCRIPT_DIR}
+}
+
+start_container(){
+	docker rm -f ${CONTAINER_NAME} &> /dev/null # Purge before launch
+	printf "Starting ${CONTAINER_NAME} container...\n"
+	docker run -d -it \
+		--name "${CONTAINER_NAME}" \
+		-v ${SCRIPT_DIR}:/app \
+		${IMAGE_NAME} bash \
+		|| exit 1
+
+	until [ "`docker inspect -f {{.State.Status}} ${CONTAINER_NAME}`" == "running" ]; do
+		sleep 0.5;
+	done;
+}
+
+stop_container(){
+	docker rm -f ${CONTAINER_NAME} &> /dev/null
+}
+
+# Run bash command inside the container
+run_exec(){
+	# Attach a terminal when there is one, so Ctrl+C reaches the process in the container
+	if [[ -t 0 && -t 1 ]]; then tty="-it"; else tty="-i"; fi
+	docker exec $tty ${CONTAINER_NAME} bash -c "${*}"
+}
+
+# Run the MakeCode CLI. Without arguments, install the extension dependencies and build it
+# (main.ts + test.ts); the compiled hex ends up in built/.
+run_pxt(){
+	if [[ $# -eq 0 ]]; then
+		run_exec "pxt install && pxt build"
+	else
+		run_exec "pxt ${*}"
+	fi
+}
+
+case "$1" in
+	build)
+		build_image
+		;;
+	up)
+		start_container
+		;;
+	down)
+		stop_container
+		;;
+	exec)
+		docker exec -it ${CONTAINER_NAME} bash
+		;;
+	run)
+		run_exec "${@:2}"
+		;;
+	pxt)
+		run_pxt "${@:2}"
+		;;
+	*)
+		usage
+		;;
+esac
